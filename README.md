@@ -400,7 +400,7 @@ Target: **Lighthouse > 95** performance / accessibility / best practices / SEO o
 ## Future improvements
 
 - [ ] Self-host Inter / JetBrains Mono (drop Google Fonts)
-- [ ] Real analytics (Umami / GoatCounter / Plausible) instead of counter badge
+- [x] Privacy-friendly analytics via GoatCounter
 - [x] Newsletter signup via Formspree (or mailto fallback)
 - [ ] Blog OG images generated per post
 - [ ] View Transitions API for in-app navigation
