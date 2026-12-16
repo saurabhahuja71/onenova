@@ -13,7 +13,7 @@ featured: false
 draft: false
 ---
 
-Oracle Linux 10 installs GNOME by default when you choose a graphical environment, but some users prefer MATE's traditional panel-and-menu desktop. At the time of writing, the shortest working route I tested on Oracle Linux 10 is to enable the **skip77/MateDesktop-EL10** COPR repository and install its `MATE-Desktop` package group.
+Oracle Linux 10 installs GNOME by default when you choose a graphical environment, but some users prefer MATE's traditional panel-and-menu desktop. At the time of writing, the shortest working route I tested on Oracle Linux 10 is to enable Oracle's **CodeReady Builder** repository, enable the **skip77/MateDesktop-EL10** COPR repository, and install its `MATE-Desktop` package group.
 
 This is a package-based installation, not a custom Oracle Linux installer image. It is also worth being clear about the source: COPR is a community build service, and this repository is not an Oracle-supported software channel. Review the repository and package contents for your environment before using it on a production system.
 
@@ -28,6 +28,22 @@ cat /etc/oracle-release
 ```
 
 If the output is not Oracle Linux 10, stop and use instructions for the release you actually installed. Repository builds are release-specific.
+
+## Enable CodeReady Builder
+
+Some dependencies needed by the EL10 MATE packages are supplied through Oracle Linux's CodeReady Builder repository. It is disabled by default, so enable it before enabling COPR:
+
+```bash
+sudo dnf config-manager --enable ol10_codeready_builder
+```
+
+Oracle describes CodeReady Builder as a developer repository, with limited support for package-installation help. It is not the same thing as the third-party MATE COPR repository, and enabling one does not enable the other.
+
+Confirm that it is enabled:
+
+```bash
+sudo dnf repolist | grep -i codeready
+```
 
 ## Enable the MATE repository
 
@@ -69,7 +85,28 @@ After the transaction completes, reboot:
 sudo reboot
 ```
 
-At the login screen, use the session selector—usually a gear icon—to choose **MATE** before entering your password. If the system logs into the previous desktop automatically, log out and select MATE from the login screen instead.
+At the login screen, select your user first, but do not enter the password yet. Open the **session selector**—normally a gear icon near the sign-in button or in the lower-right corner—and choose **MATE** or **MATE Session**. Then enter the password and sign in. GDM normally remembers the last session selected for that user, so after choosing MATE once, later logins should return to MATE.
+
+This distinction is important:
+
+- **Display manager:** GDM (or LightDM) displays the graphical login screen.
+- **Desktop session:** MATE or GNOME is the session selected from that login screen.
+- **System boot target:** `graphical.target` only means “start a graphical login”; it does not choose GNOME or MATE.
+
+Therefore, do not replace GDM just because the machine initially logs into GNOME. First log out, select **MATE** from the gear menu, and sign in again. If MATE is not listed, check that its session file and manager are installed:
+
+```bash
+rpm -q mate-session-manager mate-panel
+ls /usr/share/xsessions/ | grep -i mate
+```
+
+If the session file exists but the selector is still missing, restart the display manager or reboot:
+
+```bash
+sudo systemctl restart display-manager
+```
+
+This ends the current graphical login, so save work first. A reboot is the safer option on a remote or production system.
 
 ## Verify the session
 
@@ -121,12 +158,24 @@ Do not substitute an EL9 or Fedora build on Oracle Linux 10 just because it has 
 
 ### MATE is installed but is not offered at login
 
-Confirm that the packages are installed, log out, and inspect the session selector on the display manager. A reboot also helps ensure that the session files and desktop services are picked up:
+Confirm that the packages and X11 session file are installed, log out, and inspect the gear/session selector after selecting your user. A reboot also helps ensure that the session files and desktop services are picked up:
 
 ```bash
 rpm -q mate-session-manager mate-panel
+ls /usr/share/xsessions/ | grep -i mate
 sudo reboot
 ```
+
+If you deliberately want to replace GDM with LightDM, treat that as a separate configuration decision. The display manager is not required to be changed in order to run MATE:
+
+```bash
+sudo dnf install -y lightdm lightdm-gtk
+sudo systemctl disable gdm
+sudo systemctl enable lightdm
+sudo reboot
+```
+
+After reboot, choose **MATE** in the LightDM session menu. Do not run both display managers as competing enabled services; keep exactly one enabled login manager.
 
 ### Should I remove GNOME?
 
@@ -134,9 +183,10 @@ No. Installing MATE alongside GNOME is generally the safer first step. Keep the 
 
 ## Summary
 
-The tested OL10 path is three commands after the repository is enabled:
+The tested OL10 path is:
 
 ```bash
+sudo dnf config-manager --enable ol10_codeready_builder
 sudo dnf copr enable skip77/MateDesktop-EL10 rhel+epel-10-x86_64
 sudo dnf group list --available | grep -i mate
 sudo dnf group install -y MATE-Desktop
@@ -147,5 +197,6 @@ The approach is similar in spirit to the earlier [MATE on Oracle Linux 9 walkthr
 ## Links
 
 - [skip77/MateDesktop-EL10 COPR build results](https://download.copr.fedorainfracloud.org/results/skip77/MateDesktop-EL10/rhel%2Bepel-10-x86_64/)
+- [Oracle Linux DNF guide: enable `ol10_codeready_builder`](https://docs.oracle.com/en/learn/ol-dnf/)
 - [Oracle Linux 10 documentation](https://docs.oracle.com/en/operating-systems/oracle-linux/10/)
 - [Installing MATE on OL9](https://slappingiron.com/2025/02/27/installing-mate-on-ol9/)
