@@ -222,6 +222,19 @@ Official operator docs: [oracle/oracle-database-operator](https://github.com/ora
 
 **Oracle Linux learning path** for students and engineers—plus links where this maintainer **actively participates** in Oracle open source (containers, database images, operators).
 
+### Download: Oracle Linux 10 Update 3 (x86_64, LUKS)
+
+Use this prepared installation image for Oracle Linux lab environments. The download is approximately 11.1 GiB.
+
+- [Download `OracleLinux-R10-U3-x86_64-luks1.iso`](https://objectstorage.ap-mumbai-1.oraclecloud.com/p/Hy-_RU4G4GUBYe6WjZvhdzwyM4a4H8DCcTHN9FeLdntIDwA_wnH0qTOSGWFZP3vE/n/bmoevmk64cq7/b/ol10-luks1-releases/o/OracleLinux-R10-U3-x86_64-luks1.iso)
+- SHA-256: `cd8d2a6b5001b508dbdc20eac1db0ad732d17c6a9c7c1c4cf631a022d6ba2816`
+
+Verify the downloaded image before use:
+
+```bash
+sha256sum OracleLinux-R10-U3-x86_64-luks1.iso
+```
+
 ### A. Official Oracle Linux learning (start here)
 
 Study and contribute **upstream** (do not rely on stale personal forks of huge trees):
