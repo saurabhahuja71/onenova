@@ -137,7 +137,20 @@ Harmony automatically saves sessions under `~/.harmony/sessions/` by default. Wh
 
 ## Choose local or hosted models
 
-Harmony supports a first-class Ollama provider and OpenAI-compatible Chat Completions APIs. This makes it possible to use a local model, a self-hosted SGLang or vLLM endpoint, or a hosted provider with the same terminal workflow.
+Harmony supports a first-class Ollama provider and **any OpenAI-compatible Chat Completions API**. This makes it possible to use a local model, a self-hosted SGLang or vLLM endpoint, or many hosted providers with the same terminal workflow.
+
+The included multi-provider configuration has presets for **OCI Generative AI, OpenRouter, OpenCode, OpenAI, xAI, Gemini, DeepSeek, Hugging Face, Groq, GitHub Models, Mistral, and Ollama**. You can also add another compatible service by supplying its base URL, model name, and API-key environment variable. A configured provider is only activated when its key is available; Ollama needs no API key. Harmony then tries ready providers in priority order and can automatically fail over when one is unavailable.
+
+Keep keys out of TOML and source control. Export the environment variables required by the providers you want to use, for example:
+
+```bash
+export OPENAI_API_KEY="..."
+export OPENROUTER_API_KEY="..."
+export GEMINI_API_KEY="..."
+export GROQ_API_KEY="..."
+```
+
+You do not need every key. Harmony ignores providers whose credentials are missing, so one configuration can describe your local and cloud options without breaking startup.
 
 A minimal Ollama setup looks like this:
 

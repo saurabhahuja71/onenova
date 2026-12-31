@@ -20,4 +20,9 @@ test('Harmony article is publishable and links to the source project', async () 
   assert.match(post, /workspace trust/i);
   assert.match(post, /OpenAI-compatible/i);
   assert.match(post, /Ollama/i);
+  assert.match(post, /OCI Generative AI/);
+  assert.match(post, /OpenRouter/);
+  assert.match(post, /OpenAI, xAI, Gemini, DeepSeek/);
+  assert.match(post, /Hugging Face, Groq, GitHub Models, Mistral/);
+  assert.match(post, /only activated when its key is available/i);
 });
