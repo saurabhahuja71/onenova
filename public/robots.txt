@@ -1,26 +1,14 @@
 User-agent: *
 Allow: /
 
-# Explicitly permit major AI search and answer-engine crawlers.
-User-agent: GPTBot
-Allow: /
-
+# Explicitly permit search and answer-engine user agents.
 User-agent: ChatGPT-User
 Allow: /
 
 User-agent: OAI-SearchBot
 Allow: /
 
-User-agent: Google-Extended
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
 User-agent: PerplexityBot
-Allow: /
-
-User-agent: Applebot-Extended
 Allow: /
 
 Sitemap: https://onenova.in/sitemap-index.xml

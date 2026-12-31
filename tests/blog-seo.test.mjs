@@ -34,7 +34,7 @@ test('article pages expose complete search and agent discovery metadata', async 
   assert.match(seo, /twitter:image:alt/);
   assert.match(blogPage, /modifiedTime=/);
   assert.match(blogPage, /authorName=/);
-  assert.match(robots, /User-agent: GPTBot/);
-  assert.match(robots, /User-agent: Google-Extended/);
+  assert.match(robots, /User-agent: OAI-SearchBot/);
+  assert.match(robots, /User-agent: PerplexityBot/);
   assert.match(robots, /Sitemap: https:\/\/onenova\.in\/sitemap-index\.xml/);
 });
