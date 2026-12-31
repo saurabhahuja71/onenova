@@ -27,6 +27,8 @@ const rt = readingTime(body);
   description={post.data.description}
   type="article"
   publishedTime={post.data.pubDate.toISOString()}
+  modifiedTime={(post.data.updatedDate ?? post.data.pubDate).toISOString()}
+  authorName={post.data.author}
   tags={post.data.tags}
   image={post.data.heroImage}
 >
