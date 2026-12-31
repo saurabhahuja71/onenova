@@ -20,9 +20,20 @@ export default defineConfig({
     }),
     sitemap({
       filter: (page) => !page.includes('/404'),
-      changefreq: 'weekly',
-      priority: 0.7,
-      lastmod: new Date(),
+      serialize(item) {
+        const path = new URL(item.url).pathname;
+        if (/^\/blog\/[^/]+$/.test(path) && !path.startsWith('/blog/tags/')) {
+          item.changefreq = 'monthly';
+          item.priority = 0.9;
+        } else if (path === '/blog') {
+          item.changefreq = 'weekly';
+          item.priority = 1;
+        } else {
+          item.changefreq = 'weekly';
+          item.priority = 0.7;
+        }
+        return item;
+      },
     }),
   ],
   vite: {

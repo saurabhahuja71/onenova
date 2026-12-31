@@ -47,6 +47,7 @@ const twitterHandle = siteConfig.social.twitter || undefined;
 {!noindex && <meta name="robots" content="index, follow, max-image-preview:large" />}
 
 <meta name="author" content={authorName} />
+{type === 'article' && <meta name="news_keywords" content={tags.join(', ')} />}
 <meta name="keywords" content={tags.join(', ')} />
 <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
 <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
@@ -103,17 +104,24 @@ const twitterHandle = siteConfig.social.twitter || undefined;
           datePublished: publishedTime,
           dateModified: modifiedTime ?? publishedTime,
           inLanguage: 'en-IN',
-          keywords: tags.join(', '),
+          isAccessibleForFree: true,
+          keywords: tags,
           articleSection: tags[0],
+          about: tags.map((tag) => ({
+            '@type': 'Thing',
+            name: tag,
+          })),
           author: {
             '@type': 'Person',
+            '@id': `${siteConfig.url}/#author`,
             name: authorName,
             email: siteConfig.author.email,
-            url: siteConfig.url,
+            url: `${siteConfig.url}/about`,
             sameAs: [siteConfig.social.github, siteConfig.social.linkedin].filter(Boolean),
           },
           publisher: {
             '@type': 'Organization',
+            '@id': `${siteConfig.url}/#organization`,
             name: siteConfig.shortName,
             url: siteConfig.url,
             logo: {

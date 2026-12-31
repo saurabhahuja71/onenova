@@ -20,6 +20,21 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 const body = post.body ?? '';
 const rt = readingTime(body);
+const publishedPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const relatedPosts = publishedPosts
+  .filter((candidate) => candidate.id !== post.id)
+  .map((candidate) => ({
+    post: candidate,
+    sharedTags: candidate.data.tags.filter((tag) => post.data.tags.includes(tag)).length,
+  }))
+  .filter(({ sharedTags }) => sharedTags > 0)
+  .sort(
+    (a, b) =>
+      b.sharedTags - a.sharedTags || b.post.data.pubDate.valueOf() - a.post.data.pubDate.valueOf(),
+  )
+  .slice(0, 3);
 ---
 
 <BaseLayout
@@ -65,8 +80,28 @@ const rt = readingTime(body);
         <Content />
       </div>
 
+      {
+        relatedPosts.length > 0 && (
+          <aside class="mt-12 border-t border-slate-200 pt-8 dark:border-slate-800" aria-labelledby="related-posts-heading">
+            <h2 id="related-posts-heading" class="text-2xl font-bold tracking-tight">Related articles</h2>
+            <div class="mt-5 grid gap-4 sm:grid-cols-3">
+              {relatedPosts.map(({ post: related }) => (
+                <article class="card card-hover">
+                  <p class="text-xs text-slate-500">{formatDate(related.data.pubDate)}</p>
+                  <h3 class="mt-2 font-semibold leading-snug">
+                    <a href={`/blog/${related.id}`} class="hover:text-brand-600 dark:hover:text-brand-400">
+                      {related.data.title}
+                    </a>
+                  </h3>
+                </article>
+              ))}
+            </div>
+          </aside>
+        )
+      }
+
       <footer class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-8 dark:border-slate-800">
-        <p class="text-sm text-slate-500">Written by {post.data.author}</p>
+        <p class="text-sm text-slate-500">Written by <a href="/about" rel="author" class="font-medium hover:text-brand-600">{post.data.author}</a></p>
         <div class="flex gap-3">
           <a href="/blog" class="btn-secondary text-xs">More posts</a>
           <a href="/rss.xml" class="btn-ghost text-xs">RSS</a>
